@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: laravel-php
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: laravel-php}
+  template:
+    metadata:
+      labels: {app: laravel-php}
+    spec:
+      containers:
+      - name: php
+        image: myrepo/laravel:latest
+        ports: [{containerPort:9000}]
+        envFrom:
+          - secretRef: {name: laravel-secrets}
+        readinessProbe:
+          exec: {command: ["php","/var/www/artisan","route:check"]}
+        resources:
+          requests: {cpu: "250m", memory: "512Mi"}
+          limits: {cpu: "1", memory: "1Gi"}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: laravel-php}
+spec:
+  ports: [{port:9000, targetPort:9000}]
+  selector: {app: laravel-php}
+  type: ClusterIP
+
